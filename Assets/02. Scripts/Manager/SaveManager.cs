@@ -99,6 +99,8 @@ public class SaveManager : SingletonBase<SaveManager>
             }
         }
 
+        newPlayerData.IsBoost = false;
+
         return newPlayerData;
     }
 

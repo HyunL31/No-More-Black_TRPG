@@ -7,6 +7,7 @@ using Random = UnityEngine.Random;
 public class DiceController : MonoBehaviour
 {
     [SerializeField] private Transform Transform_Dice;
+    [SerializeField] private Renderer Renderer_Dice;
     [SerializeField] private List<Transform> Transform_Anchors = new List<Transform>();
 
     [SerializeField] private bool IsPlayer = false;
@@ -54,6 +55,9 @@ public class DiceController : MonoBehaviour
     private float _recoilDis = 0.6f;
     private float _recoilHeight = 0.4f;
     private float _returnDuration = 0.4f;
+
+    private Color _baseColor = Color.white;
+    private Color _boostColor = Color.yellow;
 
     private void Awake()
     {
@@ -452,5 +456,17 @@ public class DiceController : MonoBehaviour
         Vector2 offset = isLeft ? _plusHitOffset : _minusHitOffset;
 
         return _startPosition + _diceCamera.transform.right * offset.x + _diceCamera.transform.up * offset.y;
+    }
+
+    public void SetDiceColor(bool isPlayer, bool isBoost)
+    {
+        if (isPlayer && isBoost)
+        {
+            Renderer_Dice.material.color = _boostColor;
+        }
+        else
+        {
+            Renderer_Dice.material.color = _baseColor;
+        }
     }
 }

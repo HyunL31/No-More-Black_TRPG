@@ -17,4 +17,6 @@ public class PlayerModel
 
     public Dictionary<string, List<int>> PersonalEvent = new Dictionary<string, List<int>>();
     public List<CharacterModel> Characters = new List<CharacterModel>();
+
+    public bool IsBoost;
 }

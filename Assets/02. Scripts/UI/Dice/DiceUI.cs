@@ -45,7 +45,6 @@ public class DiceUI : ViewBase
     private bool _isRolling = false;
 
     private string _diceID;
-    private bool _boost = false;
     private bool _special = false;
     private int _nullCount = 0;
     private int _completeDiceCount = 0;
@@ -155,6 +154,8 @@ public class DiceUI : ViewBase
         _playerDiceController.OnMinusHit += OnPlayerMinusHit;
 
         _opponentDiceController.OnLandHit += OnOpponentHit;
+
+        _playerDiceController.SetDiceColor(true, SaveManager.Inst.PlayerModel.IsBoost);
     }
 
     private void InitDropdown()
@@ -509,7 +510,7 @@ public class DiceUI : ViewBase
 
         if (x == 20)
         {
-            _boost = true;
+            SaveManager.Inst.PlayerModel.IsBoost = true;
             return DiceResult.CriticalSuccess;
         }
         else if (x == 1)
@@ -517,11 +518,11 @@ public class DiceUI : ViewBase
             return DiceResult.CriticalFail;
         }
 
-        int half = _boost ? Mathf.CeilToInt(y / 2f) : Mathf.FloorToInt(y / 2f);
+        int half = SaveManager.Inst.PlayerModel.IsBoost ? Mathf.CeilToInt(y / 2f) : Mathf.FloorToInt(y / 2f);
 
         if (middle < 20 && middle > y)
         {
-            _boost = true;
+            SaveManager.Inst.PlayerModel.IsBoost = true;
             return DiceResult.ExtremeSuccess;
         }
         else if (middle > half && middle <= y)

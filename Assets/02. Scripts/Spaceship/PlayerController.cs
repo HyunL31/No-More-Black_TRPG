@@ -178,11 +178,13 @@ public class PlayerController : MonoBehaviour
     {
         bool directionChanged = _currentDirection != direction;
 
-        _currentDirection = direction;
-
-        Skeleton_Front.gameObject.SetActive(direction == PlayerDirection.Front);
-        Skeleton_Side.gameObject.SetActive(direction == PlayerDirection.Side);
-        Skeleton_Back.gameObject.SetActive(direction == PlayerDirection.Back);
+        if (directionChanged)
+        {
+            _currentDirection = direction;
+            Skeleton_Front.gameObject.SetActive(direction == PlayerDirection.Front);
+            Skeleton_Side.gameObject.SetActive(direction == PlayerDirection.Side);
+            Skeleton_Back.gameObject.SetActive(direction == PlayerDirection.Back);
+        }
 
         if (direction == PlayerDirection.Side)
         {

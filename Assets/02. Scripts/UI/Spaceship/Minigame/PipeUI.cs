@@ -28,8 +28,8 @@ public class PipeUI : ViewBase
 
     private Vector3 _origin;
 
-    private Vector2Int _start = new Vector2Int(0, 0);
-    private Vector2Int _end = new Vector2Int(7, 3);
+    private Vector2Int _start = new Vector2Int(7, 0);
+    private Vector2Int _end = new Vector2Int(0, 3);
 
     public bool IsClear { get; private set; }
 
@@ -450,17 +450,12 @@ public class PipeUI : ViewBase
 
         if (prefab == Prefab_T)
         {
-            return PipeDirection.Up |
-                   PipeDirection.Right |
-                   PipeDirection.Left;
+            return PipeDirection.Up | PipeDirection.Right | PipeDirection.Left;
         }
 
         if (prefab == Prefab_Cross)
         {
-            return PipeDirection.Up |
-                   PipeDirection.Right |
-                   PipeDirection.Down |
-                   PipeDirection.Left;
+            return PipeDirection.Up | PipeDirection.Right | PipeDirection.Down | PipeDirection.Left;
         }
 
         return PipeDirection.None;
