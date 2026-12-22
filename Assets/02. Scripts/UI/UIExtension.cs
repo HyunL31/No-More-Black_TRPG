@@ -334,7 +334,7 @@ public static class UIExtension
 
         if (uiBase is DiceResultUI diceResultUI)
         {
-            diceResultUI.SetDiceResult(diceID, isWin, player, opponent);
+            diceResultUI.SetDiceResult(diceID, isWin, player, opponent).Forget();
         }
     }
 

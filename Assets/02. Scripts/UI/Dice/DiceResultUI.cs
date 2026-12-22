@@ -29,6 +29,9 @@ public class DiceResultUI : ViewBase
     [SerializeField] private TextMeshProUGUI Text_PlayerFail;
     [SerializeField] private TextMeshProUGUI Text_OpponentFail;
 
+    [Header("연출")]
+    [SerializeField] private CriticalFailEffect Effect_CriticalFail;
+
     private DiceResult _playerResult = DiceResult.None;
     private DiceResult _opponentResult = DiceResult.None;
 
@@ -63,6 +66,8 @@ public class DiceResultUI : ViewBase
 
         ClearCharacter();
 
+        Effect_CriticalFail.ResetEffect();
+
         _canClose = false;
     }
 
@@ -88,7 +93,8 @@ public class DiceResultUI : ViewBase
                 UIManager.Inst.CloseDiceUI();
 
                 Panel_ResultPanel.SetActive(false);
-                
+                Effect_CriticalFail.ResetEffect();
+
                 Panel_DiceFail.gameObject.SetActive(true);
                 Panel_DiceFail.SetDiceID(_diceID);
                 Panel_DiceFail.ApplyDiceResult();
@@ -96,7 +102,7 @@ public class DiceResultUI : ViewBase
         }
     }
 
-    public void SetDiceResult(string diceID, bool isWin, DiceResult player, DiceResult opponent)
+    public async UniTask SetDiceResult(string diceID, bool isWin, DiceResult player, DiceResult opponent)
     {
         _diceID = diceID;
 
@@ -108,7 +114,9 @@ public class DiceResultUI : ViewBase
 
         ApplyCharacter().Forget();
 
-        ShowResultSequence().Forget();
+        await ShowResultSequence();
+
+        _canClose = true;
     }
 
     private async UniTask<CharacterState> GetCharacter(string id)
@@ -153,13 +161,21 @@ public class DiceResultUI : ViewBase
 
     private async UniTask ShowResultSequence()
     {
-        await UniTask.Delay(TimeSpan.FromSeconds(0.3f));
+        var token = this.GetCancellationTokenOnDestroy();
+        await UniTask.Delay(TimeSpan.FromSeconds(0.3f), cancellationToken: token);
 
         ShowPanel();
 
-        await UniTask.Delay(TimeSpan.FromSeconds(0.7f));
+        await UniTask.Delay(TimeSpan.FromSeconds(0.7f), cancellationToken: token);
 
         ShowText();
+
+        await UniTask.Delay(TimeSpan.FromSeconds(0.6f), cancellationToken: token);
+
+        if (_playerResult == DiceResult.CriticalFail)
+        {
+            await Effect_CriticalFail.Play();
+        }
     }
 
     private void ShowPanel()
@@ -186,11 +202,17 @@ public class DiceResultUI : ViewBase
         }
         else
         {
-            Text_PlayerFail.text = ReturnDiceResult(_playerResult);
+            if (_playerResult == DiceResult.CriticalFail)
+            {
+                Text_PlayerFail.text = "";
+            }
+            else
+            {
+                Text_PlayerFail.text = ReturnDiceResult(_playerResult);
+            }
+
             Text_OpponentSuccess.text = ReturnDiceResult(_opponentResult);
         }
-
-        _canClose = true;
     }
     
     private void ClearCharacter()
