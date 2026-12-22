@@ -309,14 +309,11 @@ public class DiceUI : ViewBase
         _playerOriginDice = _special ? GameUtil.RollSpecial() : GameUtil.RollNormal();
         _opponentOriginDice = _special ? GameUtil.RollSpecial() : GameUtil.RollNormal();
 
-        _playerOriginDice = _special ? GameUtil.RollSpecial() : GameUtil.RollNormal();
-        _opponentOriginDice = _special ? GameUtil.RollSpecial() : GameUtil.RollNormal();
-
         (int plus, int minus) player = EditDice(true);
         (int plus, int minus) opponent = EditDice(false);
 
-        _playerDice = _playerOriginDice + player.plus + player.minus;
-        _opponentDice = _opponentOriginDice + opponent.plus + opponent.minus;
+        _playerDice = Mathf.Clamp(_playerOriginDice + player.plus + player.minus, 1, 20);
+        _opponentDice = Mathf.Clamp(_opponentOriginDice + opponent.plus + opponent.minus, 1, 20);
 
         _playerDiceController.Roll(_playerOriginDice, player.plus, player.minus);
         _opponentDiceController.Roll(_opponentOriginDice, opponent.plus, opponent.minus);
@@ -333,8 +330,8 @@ public class DiceUI : ViewBase
 
         _isRolling = false;
 
-        _playerResult = CheckResult(_playerDice, _opponentDice);
-        _opponentResult = CheckResult(_opponentDice, _playerDice);
+        _playerResult = CheckResult(_playerDice, _opponentDice, true);
+        _opponentResult = CheckResult(_opponentDice, _playerDice, false);
 
         if (_playerDice == _opponentDice)
         {
@@ -360,11 +357,11 @@ public class DiceUI : ViewBase
 
         bool isWin;
 
-        if (_playerOriginDice == 20)
+        if (_playerDice == 20)
         {
             isWin = true;
         }
-        else if (_playerOriginDice == 1)
+        else if (_playerDice == 1)
         {
             isWin = false;
         }
@@ -504,13 +501,17 @@ public class DiceUI : ViewBase
         }
     }
 
-    private DiceResult CheckResult(int x, int y)
+    private DiceResult CheckResult(int x, int y, bool isPlayer)
     {
         int middle = x - y;
 
         if (x == 20)
         {
-            SaveManager.Inst.PlayerModel.IsBoost = true;
+            if (isPlayer)
+            {
+                SaveManager.Inst.PlayerModel.IsBoost = true;
+            }
+
             return DiceResult.CriticalSuccess;
         }
         else if (x == 1)
@@ -518,11 +519,15 @@ public class DiceUI : ViewBase
             return DiceResult.CriticalFail;
         }
 
-        int half = SaveManager.Inst.PlayerModel.IsBoost ? Mathf.CeilToInt(y / 2f) : Mathf.FloorToInt(y / 2f);
+        int half = isPlayer && SaveManager.Inst.PlayerModel.IsBoost ? Mathf.CeilToInt(y / 2f) : Mathf.FloorToInt(y / 2f);
 
         if (middle < 20 && middle > y)
         {
-            SaveManager.Inst.PlayerModel.IsBoost = true;
+            if (isPlayer)
+            {
+                SaveManager.Inst.PlayerModel.IsBoost = true;
+            }
+
             return DiceResult.ExtremeSuccess;
         }
         else if (middle > half && middle <= y)
