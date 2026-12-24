@@ -31,6 +31,8 @@ public class DiceResultUI : ViewBase
 
     [Header("연출")]
     [SerializeField] private CriticalFailEffect Effect_CriticalFail;
+    [SerializeField] private CriticalSuccessEffect Effect_CriticalSuccess;
+    [SerializeField] private TextMeshProUGUI Text_SuccessEffect;
 
     private DiceResult _playerResult = DiceResult.None;
     private DiceResult _opponentResult = DiceResult.None;
@@ -43,6 +45,8 @@ public class DiceResultUI : ViewBase
     private string _player = "Player_01";
     private string _opponent = "";
     private string _diceID;
+
+    private bool IsGreatSuccess => _playerResult == DiceResult.CriticalSuccess || _playerResult == DiceResult.ExtremeSuccess;
 
     private void Awake()
     {
@@ -66,6 +70,7 @@ public class DiceResultUI : ViewBase
 
         ClearCharacter();
 
+        Effect_CriticalSuccess.ResetEffect();
         Effect_CriticalFail.ResetEffect();
 
         _canClose = false;
@@ -176,6 +181,11 @@ public class DiceResultUI : ViewBase
         {
             await Effect_CriticalFail.Play();
         }
+        else if (IsGreatSuccess)
+        {
+            Text_SuccessEffect.text = ReturnDiceResult(_playerResult);
+            await Effect_CriticalSuccess.Play();
+        }
     }
 
     private void ShowPanel()
@@ -197,20 +207,12 @@ public class DiceResultUI : ViewBase
 
         if (_isWin == true)
         {
-            Text_PlayerSuccess.text = ReturnDiceResult(_playerResult);
+            Text_PlayerSuccess.text = IsGreatSuccess ? "" : ReturnDiceResult(_playerResult);
             Text_OpponentFail.text = ReturnDiceResult(_opponentResult);
         }
         else
         {
-            if (_playerResult == DiceResult.CriticalFail)
-            {
-                Text_PlayerFail.text = "";
-            }
-            else
-            {
-                Text_PlayerFail.text = ReturnDiceResult(_playerResult);
-            }
-
+            Text_PlayerFail.text = _playerResult == DiceResult.CriticalFail ? "" : ReturnDiceResult(_playerResult);
             Text_OpponentSuccess.text = ReturnDiceResult(_opponentResult);
         }
     }

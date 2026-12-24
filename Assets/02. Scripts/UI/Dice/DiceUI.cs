@@ -306,7 +306,7 @@ public class DiceUI : ViewBase
         _completeDiceCount = 0;
         _isRolling = true;
 
-        _playerOriginDice = _special ? GameUtil.RollSpecial() : GameUtil.RollNormal();
+        _playerOriginDice = _special ? GameUtil.RollSpecial() : 20;
         _opponentOriginDice = _special ? GameUtil.RollSpecial() : GameUtil.RollNormal();
 
         (int plus, int minus) player = EditDice(true);
